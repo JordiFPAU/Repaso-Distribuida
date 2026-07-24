@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:         #varia
+  name: app-todo
+spec:
+  replicas: 2          # 2, no 1 — así se ve el balanceo dinámico que pide el examen
+  selector:
+    matchLabels:
+      app: app-todo
+  template:
+    metadata:
+      labels:
+        app: app-todo
+    spec:
+      containers:
+        - name: app-todo
+          image: jordipila/app-todo:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: QUARKUS_DATASOURCE_JDBC_URL
+              value: "jdbc:postgresql://postgres:5432/todo-db"    #cambia
+            - name: QUARKUS_DATASOURCE_USERNAME
+              value: "postgres"
+            - name: QUARKUS_DATASOURCE_PASSWORD
+              value: "postgres"
+            - name: QUARKUS_HTTP_PORT
+              value: "8080"
+            - name: CONSUL_HOST
+              value: "consul"
+            - name: CONSUL_PORT
+              value: "8500"
+            - name: QUARKUS_FLYWAY_MIGRATE_AT_START
+              value: "true"
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-todo  #cambia
+spec:
+  type: ClusterIP
+  selector:
+    app: app-todo  #cmabia
+  ports:
+    - port: 8080
+      targetPort: 8080
